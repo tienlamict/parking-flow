@@ -44,8 +44,8 @@ func TestQT17_NhatKyMoBarrier(t *testing.T) {
 		t.Fatal(err)
 	}
 	for ten, sua := range map[string]func(*NhatKyMoBarrier){
-		"thiếu người":    func(n *NhatKyMoBarrier) { n.NguoiThucHien = "" },
-		"thiếu lý do":    func(n *NhatKyMoBarrier) { n.LyDo = "" },
+		"thiếu người":     func(n *NhatKyMoBarrier) { n.NguoiThucHien = "" },
+		"thiếu lý do":     func(n *NhatKyMoBarrier) { n.LyDo = "" },
 		"thiếu thời điểm": func(n *NhatKyMoBarrier) { n.ThoiDiem = time.Time{} },
 	} {
 		nk := du

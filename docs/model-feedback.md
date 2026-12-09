@@ -14,7 +14,7 @@ Nhờ vậy danh sách dưới đây luôn khớp với mã. Có thể xem biể
 | Mã | Vị trí trong spec | Vấn đề tóm tắt | Trạng thái |
 |---|---|---|---|
 | MF-01 | §7.3 Lượt gửi | Thiếu mũi tên tới "Sự cố" từ "Chờ thanh toán" và "Đã thanh toán" | Đã áp dụng trong mã (`luotgui`) |
-| MF-02 | §7.3, UC12 3a | Không có lối ra khi không xác minh được chủ xe | Ghi nhận; xử lý ở giai đoạn 4 |
+| MF-02 | §7.3, UC12 3a | Không có lối ra khi không xác minh được chủ xe | Đã áp dụng trong mã (`suco`, biểu đồ mới) |
 | MF-03 | §7.4 Ô đỗ | Ô kẹt ở "Đã gán" nếu xe không bao giờ đỗ vào | Đã áp dụng trong mã (`odo`) |
 | MF-04 | §7.4, UC09 | Chưa nói rõ ô đỗ và lượt gửi có vòng đời độc lập | Chỉ sửa câu chữ trong spec |
 | MF-05 | §7.1 Đặt chỗ | Một mũi tên gộp hai sự kiện có cách hoàn tiền khác nhau | Đã áp dụng trong mã (`datcho`) |
@@ -28,6 +28,9 @@ Nhờ vậy danh sách dưới đây luôn khớp với mã. Có thể xem biể
 | MF-13 | §7.1, §7.2, UC03 | Sự kiện thời gian do bộ định thời kích hoạt luôn có độ trễ | Đã áp dụng trong mã (TK-09); phát hiện ở giai đoạn 2 |
 | MF-14 | QT2, QT3, UC01 | Chưa định nghĩa "số chỗ còn lại của khung giờ" | Đã áp dụng trong mã (`datcho.SoChoCanDongThoi`); phát hiện ở giai đoạn 3 |
 | MF-15 | UC01 6a, UC10 | Thử thanh toán lại có thể làm một khoản được trả hai lần | Đã áp dụng trong mã (TK-12); phát hiện ở giai đoạn 3 |
+| MF-16 | QT12, UC08 | Xe đặt chỗ đến sớm khi nhóm ô đặt trước đầy: chưa nói làm gì | Đã áp dụng trong mã (`control.ErrDenSomHetCho`) theo giả định tạm; phát hiện ở giai đoạn 4 |
+| MF-17 | §7.1, QT2, UC08 | Đặt chỗ "Đã nhận chỗ" là trạng thái kết thúc nên thôi chiếm chỗ, trong khi xe vẫn đỗ ở ô đặt trước | Đã áp dụng trong mã (`datcho.DangGiuCho`); phát hiện ở giai đoạn 4 |
+| MF-18 | UC08 7a, §7.4 | Cảm biến không biết xe nào đỗ sai, nên hệ thống không biết ô đã gán nào cần trả về "Trống" | Đã áp dụng trong mã (`DieuKhienSuCo.XacNhanDoSaiO`); phát hiện ở giai đoạn 4 |
 
 ## Chi tiết
 
@@ -41,7 +44,7 @@ Nhờ vậy danh sách dưới đây luôn khớp với mã. Có thể xem biể
 
 **Vấn đề.** UC12 3a: "không cho xe ra, chuyển sự cố cho quản lý". Biểu đồ §7.3 không có cách nào để lượt gửi rời "Sự cố" trong trường hợp này.
 
-**Đề xuất.** Không thêm trạng thái. Lượt gửi ở lại "Sự cố"; đối tượng `SuCo` được chuyển cho quản lý. Ghi rõ điều này trong UC12.
+**Đề xuất.** Không thêm trạng thái cho lượt gửi: lượt gửi ở lại "Sự cố". Việc "chuyển cho quản lý" là thay đổi của đối tượng `SuCo`, nên `SuCo` cần vòng đời riêng: "Chờ xử lý" → "Đã xử lý", hoặc "Chờ xử lý" → "Chuyển quản lý" → "Đã xử lý". Mã khai báo biểu đồ này là biểu đồ mới (`suco.MayTrangThai`), xem [generated/trang-thai.md](generated/trang-thai.md). Ghi rõ trong UC12 và bổ sung biểu đồ vào §7.
 
 ### MF-03. Ô đỗ: kẹt ở "Đã gán"
 
@@ -134,3 +137,23 @@ QT15 được hiện thực là: nếu xe tới cổng trong 15 phút sau lần 
 **Vấn đề.** UC01 6a cho tài xế thử thanh toán lại. Nếu giao dịch đầu chỉ chậm chứ không thất bại, cả hai giao dịch có thể cùng thành công. UC10 4b chặn tạo giao dịch mới khi giao dịch cũ chưa rõ kết quả, nhưng không chặn được trường hợp giao dịch cũ đang "Chờ xử lý" (tài xế đóng trang thanh toán rồi mở lại). Spec không nói xử lý số tiền thừa.
 
 **Đề xuất.** Ghi rõ trong UC10: khi một khoản phải trả đã được thanh toán, mọi giao dịch thành công sau đó cho cùng khoản được hoàn toàn bộ. Mã hiện thực trong hàm gọi lại của từng phân hệ (TK-12).
+
+### MF-16. Xe đặt chỗ đến sớm khi nhóm ô đặt trước đầy
+
+**Vấn đề.** QT12: "Xe đến sớm hơn giờ hẹn chỉ được vào khi nhóm ô đặt trước còn trống." Spec không nói khi nhóm đó đầy thì làm gì: từ chối, hay cho vào như khách vãng lai rồi chuyển sang đặt chỗ khi tới giờ hẹn. UC08 3b chỉ áp dụng cho xe đến đúng giờ.
+
+**Giả định tạm.** Từ chối, barrier giữ đóng, màn hình báo giờ hẹn; đặt chỗ giữ nguyên "Đã xác nhận" để tài xế quay lại đúng giờ (`control.ErrDenSomHetCho`). Lý do: cho vào như vãng lai sẽ tạo một lượt gửi có hai hình thức gửi, không khớp QT11. Test: `TestQT12_DenSom`.
+
+### MF-17. Đặt chỗ "Đã nhận chỗ" thôi chiếm chỗ quá sớm
+
+**Vấn đề.** Theo §7.1, khi xe vào bãi đặt chỗ chuyển sang "Đã nhận chỗ", một trạng thái kết thúc. Nếu chỉ đếm các đặt chỗ chưa kết thúc (như mã ở giai đoạn 3), thì ngay khi xe vào, chỗ của nó được coi là trống trong khung giờ đã đặt. Người khác đặt được chỗ đó, trong khi xe vẫn đang đỗ ở ô đặt trước. Khi người sau tới, nhóm ô đặt trước đầy và họ rơi vào UC08 3b, dù không có xe nào ở quá giờ.
+
+**Đề xuất.** Ghi rõ trong QT2, QT3: đặt chỗ "Đã nhận chỗ" vẫn chiếm một chỗ cho tới giờ đi dự kiến. Xe ở quá giờ đi dự kiến là trường hợp UC08 3b đã mô tả. Mã sửa `datcho.DangGiuCho`. Test: `TestMF17_DaNhanChoVanChiemCho`; bỏ sửa đổi thì test thất bại.
+
+Đây là ví dụ một lỗi chỉ lộ ra khi hai phân hệ (Đặt chỗ ở giai đoạn 3, Kiểm soát ra vào ở giai đoạn 4) chạy chung trên một mô hình.
+
+### MF-18. Xe đỗ sai ô: không biết ô đã gán nào cần trả
+
+**Vấn đề.** UC08 7a: "ô thực tế chuyển sang Có xe … Ô đã gán trở về Trống." Biểu đồ §7.4 có hai sự kiện "Xe khác đỗ sai ô" và "Xe đỗ ở ô khác" như thể xảy ra cùng lúc. Nhưng cảm biến chỉ biết một ô có xe, không biết xe nào. Khi nhiều xe vừa vào, hệ thống không thể tự biết ô "Đã gán" nào là của xe đỗ sai.
+
+**Đề xuất.** Tách 7a thành hai bước: (1) cảm biến báo ô "Trống" có xe → ô sang "Có xe" và tạo sự cố; (2) nhân viên xác nhận xe nào đỗ ở đó → ô đã gán của xe ấy trở về "Trống", lượt gửi ghi ô thực tế. Nếu nhân viên không xác nhận, MF-03 trả ô sau thời gian chờ. Mã: `QuanLyODo.CamBienBao`, `DieuKhienSuCo.XacNhanDoSaiO`; test `TestUC08_7a_DoSaiO`.

@@ -201,6 +201,40 @@ func (d *DieuKhienDatCho) HuyDatCho(ctx context.Context, maDatCho string) (thanh
 	return d.hoanCoc(ctx, dc.Ma, tienHoan, "UC02: khách hủy trước hạn hủy (QT5)")
 }
 
+// NhanCho chuyển đặt chỗ sang "Đã nhận chỗ" khi xe vào bãi (UC08 bước 4, §8.2).
+func (d *DieuKhienDatCho) NhanCho(maDatCho string) error {
+	dc, err := d.kho.DatCho.Lay(maDatCho)
+	if err != nil {
+		return err
+	}
+	moKhoa := d.kho.Khoa.Khoa(khoaKhuVuc(dc.KhuVucMa))
+	defer moKhoa()
+	dc, _ = d.kho.DatCho.Lay(maDatCho)
+	if err := dc.NhanCho(); err != nil {
+		return err
+	}
+	return d.kho.DatCho.Luu(dc)
+}
+
+// HuyDoHetCho là UC08 3b khi không còn ô nào: hủy đặt chỗ và hoàn toàn bộ cọc.
+func (d *DieuKhienDatCho) HuyDoHetCho(ctx context.Context, maDatCho string) (thanhtoan.YeuCauHoanTien, error) {
+	dc, err := d.kho.DatCho.Lay(maDatCho)
+	if err != nil {
+		return thanhtoan.YeuCauHoanTien{}, err
+	}
+	moKhoa := d.kho.Khoa.Khoa(khoaKhuVuc(dc.KhuVucMa))
+	dc, _ = d.kho.DatCho.Lay(maDatCho)
+	tienHoan, err := dc.HuyDoHetCho()
+	if err == nil {
+		err = d.kho.DatCho.Luu(dc)
+	}
+	moKhoa()
+	if err != nil {
+		return thanhtoan.YeuCauHoanTien{}, err
+	}
+	return d.hoanCoc(ctx, dc.Ma, tienHoan, "UC08 3b: bãi không còn chỗ khi xe tới")
+}
+
 func (d *DieuKhienDatCho) hoanCoc(ctx context.Context, maDatCho string, soTien chung.VND, lyDo string) (thanhtoan.YeuCauHoanTien, error) {
 	ds := d.tt.GiaoDichThanhCong(thanhtoan.LoaiTienCoc, maDatCho)
 	if len(ds) == 0 {

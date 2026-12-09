@@ -94,6 +94,10 @@ func (d *DatCho) DangGiuCho(now time.Time) bool {
 		return !now.After(d.HetHanGiu)
 	case DaXacNhan:
 		return true
+	case DaNhanCho:
+		// Xe đã vào và đang dùng ô đặt trước, nên đặt chỗ vẫn chiếm chỗ trong
+		// khung giờ đã đặt (MF-17).
+		return true
 	}
 	return false
 }

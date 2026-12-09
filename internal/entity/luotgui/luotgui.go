@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"parking-flow/internal/entity/chung"
+	"parking-flow/internal/entity/odo"
 )
 
 // HinhThuc gửi xe, xét theo thứ tự ở QT11.
@@ -32,8 +33,10 @@ type LuotGui struct {
 	TrangThai   TrangThai
 	KhuVucMa    string
 	ODoMa       string // rỗng với xe máy (§6.2)
-	DatChoMa    string
-	VeThangMa   string
+	// NhomO: nhóm chỗ xe đang dùng; với xe máy cần biết để trả đúng nhóm khi xe ra.
+	NhomO     odo.NhomO
+	DatChoMa  string
+	VeThangMa string
 	// BangGiaMa: bảng giá có hiệu lực lúc xe vào, dùng suốt lượt gửi (QT14).
 	BangGiaMa string
 	MatVe     bool

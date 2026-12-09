@@ -13,6 +13,7 @@ type BoDinhThoi struct {
 	datCho    *DieuKhienDatCho
 	veThang   *DieuKhienVeThang
 	thanhToan *DieuKhienThanhToan
+	odo       *QuanLyODo
 }
 
 // KetQuaChay tóm tắt một lần chạy.
@@ -21,15 +22,17 @@ type KetQuaChay struct {
 	VeThangDoiTrangThai int
 	GiaoDichDaDoiSoat   int
 	YeuCauDaHoanTien    int
+	OChoQuaLauDaTra     int
 }
 
 // Chay thực hiện một chu kỳ.
 func (b *BoDinhThoi) Chay(ctx context.Context) (KetQuaChay, error) {
 	var kq KetQuaChay
-	var e1, e2, e3 error
+	var e1, e2, e3, e4 error
 	kq.DatChoDoiTrangThai, e1 = b.datCho.XuLyQuaHan()     // UC03
 	kq.VeThangDoiTrangThai, e2 = b.veThang.XuLyQuaHan()   // §7.2
 	kq.GiaoDichDaDoiSoat, e3 = b.thanhToan.DoiSoat(ctx)   // UC10 4b
 	kq.YeuCauDaHoanTien = b.thanhToan.ThuLaiHoanTien(ctx) // UC02 ngoại lệ
-	return kq, errors.Join(e1, e2, e3)
+	kq.OChoQuaLauDaTra, e4 = b.odo.XuLyOChoQuaLau()       // MF-03
+	return kq, errors.Join(e1, e2, e3, e4)
 }

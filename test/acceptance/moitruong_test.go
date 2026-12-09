@@ -26,16 +26,18 @@ type moiTruong struct {
 	he     *control.HeThong
 	dongHo *sim.FakeClock
 	cong   *sim.CongThanhToanGia
+	tb     *sim.ThietBiCongGia
 }
 
 func moi(t *testing.T) *moiTruong {
 	t.Helper()
 	dongHo := sim.NewFakeClock(batDau)
 	cong := sim.NewCongThanhToanGia()
+	tb := sim.NewThietBiCongGia()
 	kho := repository.NewKhoBoNho(dulieumau.BaiDo(), dulieumau.BangGia())
-	he := control.NewHeThong(kho, dongHo, cong, datcho.ChinhSachMacDinh())
+	he := control.NewHeThong(kho, dongHo, cong, tb, datcho.ChinhSachMacDinh())
 	cong.DatNoiNhan(he.ThanhToan.XuLyThongBao)
-	return &moiTruong{t: t, ctx: context.Background(), he: he, dongHo: dongHo, cong: cong}
+	return &moiTruong{t: t, ctx: context.Background(), he: he, dongHo: dongHo, cong: cong, tb: tb}
 }
 
 // yeuCau là yêu cầu đặt chỗ ô tô cho khung 12:00–14:00 cùng ngày.

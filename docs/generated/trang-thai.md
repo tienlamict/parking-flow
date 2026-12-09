@@ -169,3 +169,24 @@ stateDiagram-v2
 |---|---|---|---|
 | MF-10 | Biểu đồ mới |  | Spec không có lớp cho yêu cầu hoàn tiền, nhưng UC02 yêu cầu lưu lại để xử lý lại khi hoàn tiền thất bại |
 
+## SuCo
+
+Đối chiếu với: spec chưa có biểu đồ (đề xuất mới)
+
+```mermaid
+stateDiagram-v2
+    state "Chờ xử lý" as ChoXuLy
+    state "Đã xử lý" as DaXuLy
+    state "Chuyển quản lý" as ChuyenQuanLy
+
+    [*] --> ChoXuLy
+    ChoXuLy --> DaXuLy : Nhân viên xử lý xong
+    ChoXuLy --> ChuyenQuanLy : Không xác minh được chủ xe
+    ChuyenQuanLy --> DaXuLy : Quản lý xử lý xong
+    DaXuLy --> [*]
+```
+
+| Phản hồi | Loại | Mũi tên | Lý do |
+|---|---|---|---|
+| MF-02 | Biểu đồ mới |  | UC12 3a chuyển sự cố cho quản lý, nhưng spec chưa có trạng thái cho việc này |
+

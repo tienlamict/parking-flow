@@ -249,6 +249,21 @@ func (d *DieuKhienThanhToan) GiaoDichThanhCong(loai thanhtoan.Loai, maDoiTuong s
 	})
 }
 
+// TienThucNhan là số tiền thực nhận cho một khoản: tổng các giao dịch thành
+// công trừ các yêu cầu hoàn tiền (kể cả yêu cầu còn chờ hoàn, vì sẽ được hoàn).
+func (d *DieuKhienThanhToan) TienThucNhan(loai thanhtoan.Loai, maDoiTuong string) chung.VND {
+	var tong chung.VND
+	ma := map[string]bool{}
+	for _, gd := range d.GiaoDichThanhCong(loai, maDoiTuong) {
+		tong += gd.SoTien
+		ma[gd.MaGiaoDich] = true
+	}
+	for _, y := range d.kho.HoanTien.Loc(func(y thanhtoan.YeuCauHoanTien) bool { return ma[y.MaGiaoDichGoc] }) {
+		tong -= y.SoTien
+	}
+	return tong
+}
+
 // YeuCauHoanTien tạo yêu cầu hoàn tiền và thử hoàn ngay. Nếu cổng báo lỗi, yêu
 // cầu được lưu ở "Chờ hoàn" để Bộ định thời thử lại (UC02 ngoại lệ); trường hợp
 // này không trả về lỗi.

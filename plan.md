@@ -282,4 +282,5 @@ Tất cả là cấu hình, đổi được mà không sửa mã.
 | Phụ thu mất vé | Ô tô 200.000 đ, xe máy 50.000 đ |
 | Tỷ lệ cọc | 30% phí dự kiến |
 | Hạn thanh toán vé tháng mới | 24 giờ |
+| Thời gian chờ xe vào ô đã gán (MF-03) | 15 phút |
 | Các mốc thời gian còn lại | Giữ như spec |

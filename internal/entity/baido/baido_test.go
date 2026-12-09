@@ -3,6 +3,7 @@ package baido
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"parking-flow/internal/entity/odo"
 )
@@ -26,7 +27,7 @@ func TestDemChoTrong_OTo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_ = o.Gan()
+	_ = o.Gan(time.Now())
 	a2, _ := k.TimO("A-02")
 	_ = a2.CapNhatTrangThai(odo.SKDatBaoTri)
 	if n := k.DemChoTrong(odo.NhomVangLai); n != 0 {

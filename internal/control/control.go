@@ -21,20 +21,28 @@ type HeThong struct {
 	ThanhToan  *DieuKhienThanhToan
 	DatCho     *DieuKhienDatCho
 	VeThang    *DieuKhienVeThang
+	RaVao      *DieuKhienRaVao
+	ODo        *QuanLyODo
+	SuCo       *DieuKhienSuCo
 	BoDinhThoi *BoDinhThoi
 }
 
 // NewHeThong tạo hệ thống. Thông báo từ cổng thanh toán cần được chuyển tới
-// HeThong.ThanhToan.XuLyThongBao (nơi nhận webhook).
-func NewHeThong(kho *repository.Kho, clock boundary.Clock, cong boundary.CongThanhToan, cs datcho.ChinhSachDatCho) *HeThong {
+// HeThong.ThanhToan.XuLyThongBao (nơi nhận webhook); sự kiện camera và cảm biến
+// tới HeThong.RaVao và HeThong.ODo.
+func NewHeThong(kho *repository.Kho, clock boundary.Clock, cong boundary.CongThanhToan, tb boundary.ThietBiCong, cs datcho.ChinhSachDatCho) *HeThong {
 	ma := &SinhMa{}
 	tt := NewDieuKhienThanhToan(kho, clock, cong, ma)
 	dc := NewDieuKhienDatCho(kho, clock, tt, ma, cs)
 	vt := NewDieuKhienVeThang(kho, clock, tt, ma)
+	sc := NewDieuKhienSuCo(kho, clock, tb, ma)
+	qlo := NewQuanLyODo(kho, clock, sc)
+	rv := NewDieuKhienRaVao(kho, clock, tb, tt, dc, qlo, sc, ma)
+	sc.rv, sc.odo = rv, qlo
 	return &HeThong{
 		Kho: kho, Clock: clock,
-		ThanhToan: tt, DatCho: dc, VeThang: vt,
-		BoDinhThoi: &BoDinhThoi{datCho: dc, veThang: vt, thanhToan: tt},
+		ThanhToan: tt, DatCho: dc, VeThang: vt, RaVao: rv, ODo: qlo, SuCo: sc,
+		BoDinhThoi: &BoDinhThoi{datCho: dc, veThang: vt, thanhToan: tt, odo: qlo},
 	}
 }
 

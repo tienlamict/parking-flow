@@ -6,6 +6,7 @@ import (
 	"parking-flow/internal/entity/datcho"
 	"parking-flow/internal/entity/luotgui"
 	"parking-flow/internal/entity/odo"
+	"parking-flow/internal/entity/suco"
 	"parking-flow/internal/entity/thanhtoan"
 	"parking-flow/internal/entity/vethang"
 	"parking-flow/internal/fsm"
@@ -20,5 +21,6 @@ func StateMachines() []fsm.Model {
 		odo.MayTrangThai,
 		thanhtoan.MayTrangThai,
 		thanhtoan.MayTrangThaiHoanTien,
+		suco.MayTrangThai,
 	}
 }

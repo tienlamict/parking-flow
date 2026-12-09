@@ -14,13 +14,13 @@ import (
 type Loai string
 
 const (
-	KhongDocDuocBienSo  Loai = "Không đọc được biển số"       // UC08 1a, UC09 1a
-	LuotGuiChuaKetThuc  Loai = "Biển số đang có lượt gửi"     // UC08 2b
-	KhongTimThayLuotGui Loai = "Không tìm thấy lượt gửi"      // UC09 2a
-	VeKhongKhop         Loai = "Vé QR không khớp biển số"     // UC09 3a
-	MatVe               Loai = "Mất vé"                       // UC09 3b
-	BarrierLoi          Loai = "Barrier không mở"             // UC08 6a, UC09 6a
-	DoSaiO              Loai = "Xe đỗ sai ô"                  // UC08 7a
+	KhongDocDuocBienSo  Loai = "Không đọc được biển số"         // UC08 1a, UC09 1a
+	LuotGuiChuaKetThuc  Loai = "Biển số đang có lượt gửi"       // UC08 2b
+	KhongTimThayLuotGui Loai = "Không tìm thấy lượt gửi"        // UC09 2a
+	VeKhongKhop         Loai = "Vé QR không khớp biển số"       // UC09 3a
+	MatVe               Loai = "Mất vé"                         // UC09 3b
+	BarrierLoi          Loai = "Barrier không mở"               // UC08 6a, UC09 6a
+	DoSaiO              Loai = "Xe đỗ sai ô"                    // UC08 7a
 	OChoQuaLau          Loai = "Ô đã gán nhưng xe không đỗ vào" // MF-03
 )
 
@@ -46,9 +46,9 @@ const (
 type SuKien string
 
 const (
-	SKNhanVienXuLyXong  SuKien = "Nhân viên xử lý xong"        // UC12 bước 4
-	SKKhongXacMinhDuoc  SuKien = "Không xác minh được chủ xe"  // UC12 3a
-	SKQuanLyXuLyXong    SuKien = "Quản lý xử lý xong"
+	SKNhanVienXuLyXong SuKien = "Nhân viên xử lý xong"       // UC12 bước 4
+	SKKhongXacMinhDuoc SuKien = "Không xác minh được chủ xe" // UC12 3a
+	SKQuanLyXuLyXong   SuKien = "Quản lý xử lý xong"
 )
 
 // MayTrangThai là vòng đời đề xuất cho SuCo (MF-02).
@@ -74,19 +74,19 @@ var MayTrangThai = fsm.Machine[TrangThai, SuKien]{
 
 // SuCo là một sự cố được ghi nhận kèm người xử lý và kết quả (UC12 hậu điều kiện).
 type SuCo struct {
-	Ma         string
-	Loai       Loai
-	Chieu      Chieu
-	MoTa       string
-	MaCong     string
-	BienSo     string
-	LuotGuiMa  string
-	ODoMa      string
-	ThoiDiem   time.Time
-	TrangThai  TrangThai
-	NguoiXuLy  string
-	KetQua     string
-	XuLyLuc    time.Time
+	Ma        string
+	Loai      Loai
+	Chieu     Chieu
+	MoTa      string
+	MaCong    string
+	BienSo    string
+	LuotGuiMa string
+	ODoMa     string
+	ThoiDiem  time.Time
+	TrangThai TrangThai
+	NguoiXuLy string
+	KetQua    string
+	XuLyLuc   time.Time
 }
 
 // Tao tạo sự cố "Chờ xử lý".

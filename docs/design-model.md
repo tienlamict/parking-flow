@@ -81,7 +81,7 @@ Bộ định thời chỉ còn nhiệm vụ đưa trạng thái lưu trữ về 
 
 ### TK-10. Thiết bị: bản ghi ở Entity, điều khiển ở Boundary
 
-**Quyết định.** `entity/thietbi` chỉ lưu thông tin thiết bị (mã, vị trí, tình trạng). Lệnh mở barrier, nhận sự kiện camera và cảm biến là interface ở `boundary`, có bản giả lập ở `boundary/sim` (giai đoạn 4).
+**Quyết định.** `entity/thietbi` chỉ lưu thông tin thiết bị (mã, vị trí, tình trạng). Lệnh mở barrier, nhận sự kiện camera và cảm biến là interface ở `boundary`, có bản giả lập ở `boundary/sim`: `boundary.ThietBiCong` (barrier, màn hình, máy in vé) và `sim.ThietBiCongGia`. Sự kiện camera, cảm biến đi vào hệ thống bằng lời gọi tới lớp điều khiển (`RaVao.XeVao`, `ODo.CamBienBao`).
 
 **Lý do.** Phương thức `mo()` của `Barrier` trong §6.1 là hành động lên thiết bị thật, không phải thay đổi dữ liệu. Đặt nó ở Boundary cho phép thay bản giả lập bằng thiết bị thật mà không sửa Entity hay Control.
 
@@ -116,3 +116,32 @@ Hàm gọi lại tự xử lý trường hợp không nhận được tiền (đ
 **Quyết định.** `Repo.Lay` trả về bản sao giá trị; thay đổi chỉ có hiệu lực khi gọi `Repo.Luu`.
 
 **Lý do.** Giống đọc, ghi một dòng CSDL. Nếu repository trả về con trỏ dùng chung, quên gọi `Luu` vẫn "chạy đúng" với bộ nhớ nhưng sai khi chuyển sang CSDL; trả về bản sao làm lỗi này lộ ra ngay trong test.
+
+### TK-14. Xe đang ở cổng nào
+
+**Bối cảnh.** Ở cổng ra, luồng UC09 bị ngắt nhiều lần: chờ quét vé, chờ thanh toán (UC10 chạy bất đồng bộ qua cổng thanh toán), chờ nhân viên (UC12). Khi tiền về hoặc nhân viên xử lý xong, hệ thống phải mở đúng barrier. `LuotGui` không có thông tin cổng, và §6.1 không có lớp nào cho "phiên tại cổng".
+
+**Quyết định.** `DieuKhienRaVao` giữ bảng `xeTaiCong` (mã cổng → mã lượt gửi), ghi khi camera cổng ra nhận ra xe, xóa khi xe qua cổng. Đây là trạng thái tạm của lớp điều khiển, không phải dữ liệu nghiệp vụ, nên không thêm vào mô hình lớp. Hàm gọi lại khi trả phí gửi (TK-12) tra bảng này: xe đang ở cổng thì mở barrier, xe còn trong bãi (trả trước, UC09 4a) thì chỉ ghi nhận.
+
+### TK-15. Sự cố là thực thể có vòng đời
+
+**Quyết định.** Mọi nhánh "(UC12)" trong UC08, UC09 tạo một `SuCo` có loại, cổng, lượt gửi, ô liên quan, rồi dừng luồng với `*control.LoiSuCo` (`errors.Is(err, control.ErrCanNhanVien)`). Barrier giữ đóng. `DieuKhienSuCo` có một thao tác cho mỗi cách xử lý ở UC12 bước 3; mỗi thao tác ghi người xử lý, kết quả, rồi gọi lại `DieuKhienRaVao` để đưa xe về đúng bước đang dở (UC12 bước 4):
+
+| Sự cố | Thao tác nhân viên | Xe quay lại |
+|---|---|---|
+| Không đọc được biển số (UC08 1a, UC09 1a) | `NhapBienSo` | UC08 bước 2 hoặc UC09 bước 2 |
+| Không tìm thấy lượt gửi (UC09 2a) | `GanLuotGui` | UC09 bước 4 |
+| Vé không khớp, mất vé (UC09 3a, 3b) | `XacMinhChuXe` | UC09 bước 5 hoặc 6; không hợp lệ thì chuyển quản lý (MF-02) |
+| Barrier lỗi (UC08 6a, UC09 6a) | `MoBarrierThuCong`, ghi nhật ký QT17 | UC09 bước 7, không thu thêm |
+| Xe đỗ sai ô (UC08 7a) | `XacNhanDoSaiO` | MF-18 |
+
+**Lý do.** UC12 `<<extend>>` UC08 và UC09. Tách sự cố thành thực thể giữ cho `DieuKhienRaVao` chỉ chứa luồng chính và các nhánh tự động; các điểm mở rộng là chỗ tạo `SuCo`, giống điểm mở rộng trong biểu đồ use case.
+
+### TK-16. Tiền thực nhận và hoàn tiền không lặp
+
+**Bối cảnh.** UC09 4c hoàn phần cọc dư khi xe ra. Camera có thể gửi sự kiện xe ra hai lần, nhân viên có thể tính phí lại sau sự cố. Nếu mỗi lần tính phí đều hoàn phần dư, khách được hoàn nhiều lần.
+
+**Quyết định.** Tiền cọc và tiền đã trả đưa vào tính phí là số thực nhận: tổng giao dịch thành công trừ các yêu cầu hoàn tiền đã tạo (`DieuKhienThanhToan.TienThucNhan`). Sau lần hoàn đầu, cọc thực nhận đúng bằng phí nên lần tính sau không còn phần dư. Việc tính phí và tạo yêu cầu hoàn chạy trong khóa `luotgui:<mã>`, nên hai lần tính đồng thời cũng không hoàn hai lần. Test: `TestUC09_4c_HoanCocDu`.
+
+Thứ tự khóa của phân hệ ra vào: `bienso:<bs>` → `luotgui:<mã>` → `khuvuc:<mã>`. Không gọi cổng thanh toán khi đang giữ khóa khu vực (TK-11).
+
