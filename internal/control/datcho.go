@@ -93,7 +93,7 @@ func (d *DieuKhienDatCho) KiemTraKhaDung(yc YeuCauDatCho) (BaoGia, error) {
 		TienCoc:   d.cs.TinhTienCoc(phi),
 		ChoConLai: conLai,
 		ChinhSachHuy: fmt.Sprintf("Hủy trước giờ hẹn ít nhất %s được hoàn cọc; hủy muộn hơn hoặc không đến thì mất cọc. Chỗ được giữ đến %s sau giờ hẹn.",
-			d.cs.HanHuy, d.cs.GiuChoSauGioHen),
+			chung.DocThoiLuong(d.cs.HanHuy), chung.DocThoiLuong(d.cs.GiuChoSauGioHen)),
 	}, nil
 }
 

@@ -12,8 +12,10 @@ Các gói `entity/*` được gộp thành một nút. Màu: Boundary cam, Contr
 flowchart TD
     boundary["boundary"]
     boundary_sim["boundary/sim"]
+    cmd_demo["cmd/demo"]
     cmd_modeltool["cmd/modeltool"]
     control["control"]
+    demo["demo"]
     dulieumau["dulieumau"]
     entity["entity"]
     fsm["fsm"]
@@ -24,6 +26,7 @@ flowchart TD
     boundary --> entity
     boundary_sim --> boundary
     boundary_sim --> entity
+    cmd_demo --> demo
     cmd_modeltool --> fsm
     cmd_modeltool --> kientruc
     cmd_modeltool --> model
@@ -31,6 +34,12 @@ flowchart TD
     control --> boundary
     control --> entity
     control --> repository
+    demo --> boundary
+    demo --> boundary_sim
+    demo --> control
+    demo --> dulieumau
+    demo --> entity
+    demo --> repository
     dulieumau --> entity
     entity --> fsm
     model --> entity

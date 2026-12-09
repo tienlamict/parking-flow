@@ -252,7 +252,7 @@ Mỗi kịch bản chạy với đồng hồ giả, in ra từng bước theo lu
 ...
 ```
 
-Kịch bản dự kiến: `dat-cho`, `vang-lai`, `ve-thang`, `het-han-giu-cho`, `su-co-mat-ve`, `dat-cho-dong-thoi`.
+Kịch bản dự kiến: `dat-cho`, `vang-lai`, `ve-thang`, `het-han-giu-cho`, `su-co` (nhập biển số thủ công, mất vé, barrier kẹt), `dat-cho-dong-thoi`.
 
 ## 12. Các giai đoạn
 

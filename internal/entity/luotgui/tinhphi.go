@@ -76,7 +76,7 @@ func (l *LuotGui) TinhPhi(dv DauVaoTinhPhi) KetQuaPhi {
 		den = dv.ThanhToanGanNhat
 		kq.GhiChu = append(kq.GhiChu, fmt.Sprintf(
 			"Trong %s sau lần thanh toán lúc %s: không tính phát sinh (QT15)",
-			ThoiGianRaSauThanhToan, dv.ThanhToanGanNhat.Format("15:04")))
+			chung.DocThoiLuong(ThoiGianRaSauThanhToan), dv.ThanhToanGanNhat.Format("15:04")))
 	}
 
 	tu := l.ThoiDiemVao

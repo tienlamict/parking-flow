@@ -3,6 +3,7 @@ package chung
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -72,3 +73,15 @@ func ChuanHoaBienSo(bienSo string) string {
 
 // ErrThieuThongTin báo dữ liệu bắt buộc bị thiếu khi tạo thực thể.
 var ErrThieuThongTin = errors.New("thiếu thông tin bắt buộc")
+
+// DocThoiLuong in thời lượng cho người đọc, ví dụ "1 giờ", "1 giờ 30 phút", "15 phút".
+func DocThoiLuong(d time.Duration) string {
+	gio, phut := int(d.Hours()), int(d.Minutes())%60
+	switch {
+	case gio == 0:
+		return fmt.Sprintf("%d phút", phut)
+	case phut == 0:
+		return fmt.Sprintf("%d giờ", gio)
+	}
+	return fmt.Sprintf("%d giờ %d phút", gio, phut)
+}

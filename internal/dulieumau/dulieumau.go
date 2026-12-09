@@ -10,6 +10,9 @@ import (
 	"parking-flow/internal/entity/odo"
 )
 
+// BatDau là thời điểm bắt đầu các kịch bản demo: 08:00 ngày 08/12/2026.
+var BatDau = chung.Luc(2026, 12, 8, 8, 0)
+
 // BaiDo tạo bãi mẫu:
 //
 //	Khu A (ô tô) : 10 ô = 6 vãng lai (A-01..A-06), 2 đặt trước (A-07, A-08), 2 vé tháng (A-09, A-10)

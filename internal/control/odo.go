@@ -135,7 +135,7 @@ func (q *QuanLyODo) XuLyOChoQuaLau() (int, error) {
 	for _, maO := range giaiPhong {
 		s := suco.SuCo{
 			Loai: suco.OChoQuaLau, Chieu: suco.TrongBai, ODoMa: maO,
-			MoTa: fmt.Sprintf("Ô %s đã gán quá %s mà không có xe, đã trả về Trống", maO, q.ChoXeToiDa),
+			MoTa: fmt.Sprintf("Ô %s đã gán quá %s mà không có xe, đã trả về Trống", maO, chung.DocThoiLuong(q.ChoXeToiDa)),
 		}
 		if ds := q.kho.LuotGui.Loc(func(l luotgui.LuotGui) bool { return l.ODoMa == maO && !l.DaKetThuc() }); len(ds) > 0 {
 			s.LuotGuiMa, s.BienSo = ds[0].Ma, ds[0].BienSo
